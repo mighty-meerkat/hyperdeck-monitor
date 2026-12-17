@@ -113,7 +113,7 @@ function storageMarkup(slot, isRecording) {
 
   return `
     <div class="progress ${barClass}"><div style="width:${usedPercent}%"></div></div>
-    <div class="storage-value">${formatBytes(slot.remainingSize)} free <span class="storage-sub">(${free.toFixed(0)}%)</span></div>
+    <div class="storage-value">${formatBytes(slot.remainingSize)} free${free === null ? "" : ` <span class="storage-sub">(${free.toFixed(0)}%)</span>`}</div>
     <div class="storage-sub">${formatDuration(slot.recordingTime)} remaining</div>
   `;
 }
@@ -283,6 +283,13 @@ function renderRow(deck) {
 }
 
 function render() {
+  // Replacing the list mid-drag breaks the drag, so defer until it ends.
+  if (state.draggingId) {
+    state.renderPending = true;
+    return;
+  }
+  state.renderPending = false;
+
   const q = state.search.toLowerCase().trim();
   const filtered = state.decks.filter(deck => {
     const data = state.results.get(deck.id);
@@ -297,8 +304,9 @@ function render() {
   $("deckList").innerHTML = filtered.map(renderRow).join("");
   $("emptyState").classList.toggle("hidden", state.decks.length > 0);
 
-  const online = [...state.results.values()].filter(x => x.online).length;
-  const recording = [...state.results.values()].filter(x => x.online && x.transport.status === "record").length;
+  const current = state.decks.map(d => state.results.get(d.id)).filter(Boolean);
+  const online = current.filter(x => x.online).length;
+  const recording = current.filter(x => x.online && x.transport?.status === "record").length;
   $("summaryPill").innerHTML = `${online} / ${state.decks.length} ONLINE ${recording ? `<span class="recording-count">• ${recording} RECORDING</span>` : ""}`;
 }
 
@@ -308,12 +316,15 @@ async function pollDeck(deck) {
   try {
     const response = await fetch(`/api/status?ip=${encodeURIComponent(deck.ip)}`, { cache: "no-store" });
     const data = await response.json();
+    // The deck may have been removed while this request was in flight.
+    if (!state.decks.includes(deck)) return;
     state.results.set(deck.id, data);
     if (data.online) {
       deck.lastSeen = data.updatedAt;
       if (!deck.name && data.name) { deck.name = data.name; saveDecks(); }
     }
   } catch (error) {
+    if (!state.decks.includes(deck)) return;
     state.results.set(deck.id, { online: false, ip: deck.ip, error: error.message, updatedAt: new Date().toISOString() });
   } finally {
     state.inFlight.delete(deck.id);
@@ -545,11 +556,17 @@ $("deckList").addEventListener("drop", e => {
   state.draggingId = null;
   clearDropIndicators();
   reorderDeck(dragId, targetId, position);
+  if (state.renderPending) render();
 });
 
-$("deckList").addEventListener("dragend", () => {
+// dragend fires on the dragged row; listen on document so it is caught even
+// if the row was detached, and so a drag that ends outside the list still
+// clears the dragging state.
+document.addEventListener("dragend", () => {
+  if (!state.draggingId) return;
   state.draggingId = null;
   clearDropIndicators();
+  render();
 });
 
 render();

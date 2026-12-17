@@ -2,6 +2,8 @@ const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require("electron")
 const path = require("path");
 
 const APP_URL = "http://localhost:3000/";
+const PING_URL = "http://localhost:3000/api/ping";
+const APP_ID = "hyperdeck-monitor";
 let mainWindow = null;
 let serverModule = null;
 let ownsServer = false;
@@ -15,8 +17,13 @@ async function waitForServer(timeoutMs = 8000) {
 
   while (Date.now() - started < timeoutMs) {
     try {
-      const response = await fetch(APP_URL, { cache: "no-store" });
-      if (response.ok) return true;
+      // Only accept a server that identifies itself as HyperDeck Monitor,
+      // not whatever else might be answering on port 3000.
+      const response = await fetch(PING_URL, { cache: "no-store" });
+      if (response.ok) {
+        const body = await response.json();
+        if (body?.app === APP_ID) return true;
+      }
     } catch (_) {}
     await sleep(150);
   }
@@ -89,7 +96,18 @@ async function createWindow() {
 
   if (!ready) {
     serverModule = require("./server.js");
-    serverModule.startServer(3000);
+    try {
+      await serverModule.startServer(3000);
+    } catch (err) {
+      dialog.showErrorBox(
+        "HyperDeck Monitor",
+        err.code === "EADDRINUSE"
+          ? "Port 3000 is already being used by another application.\n\nQuit that application and open HyperDeck Monitor again."
+          : `The internal monitor server could not start.\n\n${err.message}`
+      );
+      app.quit();
+      return;
+    }
     ownsServer = true;
     ready = await waitForServer();
   }

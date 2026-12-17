@@ -324,8 +324,52 @@ function serve(req, res) {
   });
 }
 
+const APP_ID = "hyperdeck-monitor";
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+// Only answer requests addressed to this machine by name (blocks DNS
+// rebinding) and, for the API, only requests made by this app's own page
+// (blocks other websites using the browser to probe the local network).
+function isLocalHost(hostHeader) {
+  if (!hostHeader) return false;
+  try {
+    const { hostname, port } = new URL(`http://${hostHeader}`);
+    return LOCAL_HOSTNAMES.has(hostname) && Number(port || 80) === listeningPort;
+  } catch (_) {
+    return false;
+  }
+}
+
+function isSameOriginRequest(req) {
+  const site = req.headers["sec-fetch-site"];
+  if (site && site !== "same-origin" && site !== "none") return false;
+
+  const origin = req.headers.origin;
+  if (origin && origin !== "null") {
+    try {
+      if (!isLocalHost(new URL(origin).host)) return false;
+    } catch (_) {
+      return false;
+    }
+  }
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
+  if (!isLocalHost(req.headers.host)) {
+    res.writeHead(403);
+    return res.end("Forbidden");
+  }
+
   const url = new URL(req.url, `http://${req.headers.host}`);
+
+  if (url.pathname.startsWith("/api/") && !isSameOriginRequest(req)) {
+    return sendJson(res, 403, { error: "Cross-origin requests are not allowed." });
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/ping") {
+    return sendJson(res, 200, { app: APP_ID });
+  }
 
   if (req.method === "GET" && url.pathname === "/api/status") {
     const ip = (url.searchParams.get("ip") || "").trim();
@@ -355,19 +399,30 @@ const server = http.createServer(async (req, res) => {
 
 let listeningPort = null;
 
+// Resolves once listening; rejects (instead of crashing the process) if the
+// port can't be used, e.g. EADDRINUSE when another app already has it.
 function startServer(port = PORT) {
   const targetPort = Number(port || PORT);
 
   if (server.listening) {
-    return server;
+    return Promise.resolve(server);
   }
 
-  server.listen(targetPort, "127.0.0.1", () => {
-    listeningPort = targetPort;
-    console.log(`HyperDeck Monitor running at http://localhost:${targetPort}`);
+  return new Promise((resolve, reject) => {
+    const onError = err => {
+      server.off("listening", onListening);
+      reject(err);
+    };
+    const onListening = () => {
+      server.off("error", onError);
+      listeningPort = targetPort;
+      console.log(`HyperDeck Monitor running at http://localhost:${targetPort}`);
+      resolve(server);
+    };
+    server.once("error", onError);
+    server.once("listening", onListening);
+    server.listen(targetPort, "127.0.0.1");
   });
-
-  return server;
 }
 
 function stopServer() {
@@ -379,10 +434,18 @@ function stopServer() {
 }
 
 if (require.main === module) {
-  startServer(PORT);
+  startServer(PORT).catch(err => {
+    if (err.code === "EADDRINUSE") {
+      console.error(`Port ${PORT} is already in use by another application. Set PORT to use a different one.`);
+    } else {
+      console.error(`Could not start HyperDeck Monitor: ${err.message}`);
+    }
+    process.exit(1);
+  });
 }
 
 module.exports = {
+  APP_ID,
   server,
   startServer,
   stopServer

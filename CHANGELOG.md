@@ -1,12 +1,20 @@
 # Changelog
 
+## 0.9.10
+
+- Fixed the whole dashboard freezing when a deck reports free space but not total size (older firmware); free space is shown without a percentage instead
+- The app now only reuses a server on port 3000 that identifies itself as HyperDeck Monitor, and shows a clear message instead of crashing if another application already has the port
+- Fixed the ONLINE / RECORDING counts including decks that had been removed
+- Drag-to-reorder no longer glitches when a status update arrives mid-drag
+- The local server only answers requests addressed to this computer and only accepts API calls from its own page, so other websites can't use it to probe the network
+- New app icon (record button on a HyperDeck face), matching HyperDeck Transfer
+
 ## 0.9.9
 
 - Packaged as a self-contained Electron macOS app with an **Open in Browser** button and menu item
 - Fixed `EADDRINUSE :::3000` at launch: `server.js` no longer listens just because it is imported; the app reuses an existing monitor server on port 3000 and only stops a server it started
 - Fixed the app staying in the menu bar with no window: restored `startServer()` / `stopServer()` exports, and the window is explicitly shown and focused once ready, with startup errors reported
 - Added a standard **Edit** menu so ⌘C / ⌘V / ⌘X / ⌘A work in text fields
-- New red app icon (record button on a HyperDeck face), matching the HyperDeck Transfer icon style
 - DMG builder script builds only the native architecture, which avoids the Intel/Apple Silicon DMG collision
 
 ## 0.8.3
