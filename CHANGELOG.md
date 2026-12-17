@@ -6,7 +6,7 @@
 - Fixed `EADDRINUSE :::3000` at launch: `server.js` no longer listens just because it is imported; the app reuses an existing monitor server on port 3000 and only stops a server it started
 - Fixed the app staying in the menu bar with no window: restored `startServer()` / `stopServer()` exports, and the window is explicitly shown and focused once ready, with startup errors reported
 - Added a standard **Edit** menu so ⌘C / ⌘V / ⌘X / ⌘A work in text fields
-- New red HyperDeck Monitor app icon
+- New red app icon (record button on a HyperDeck face), matching the HyperDeck Transfer icon style
 - DMG builder script builds only the native architecture, which avoids the Intel/Apple Silicon DMG collision
 
 ## 0.8.3
