@@ -21,7 +21,24 @@ Monitoring only: it never sends record, stop, playback or configuration commands
 
 ## macOS app
 
-Download a DMG from [Releases](../../releases), open it and drag **HyperDeck Monitor.app** to Applications.
+### Installing
+
+1. Download the DMG for your Mac from [Releases](../../releases): `arm64` for Apple Silicon (M1 and later), `x64` for Intel.
+2. Open the DMG and drag **HyperDeck Monitor.app** to Applications.
+3. Open the app. The first time, macOS says it can't verify the developer, because the app isn't notarized by Apple. Click **Done** (or **OK**).
+4. Open **System Settings → Privacy & Security**, scroll down to the message about HyperDeck Monitor and click **Open Anyway**, then confirm with your password.
+
+After that it opens normally. On macOS 14 and earlier, Control-click the app and choose **Open** instead of steps 3–4.
+
+Alternatively, remove the download flag in Terminal, which skips the prompt:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/HyperDeck Monitor.app"
+```
+
+If macOS says the app **is damaged and can't be opened**, you have an older build that wasn't signed at all; use the Terminal command above or download the latest release.
+
+### Details
 
 - Intel (`x64`) and Apple Silicon (`arm64`) builds
 - macOS 10.15 Catalina or newer (Electron 32 is pinned on purpose: Electron 33+ dropped 10.15)
@@ -29,7 +46,7 @@ Download a DMG from [Releases](../../releases), open it and drag **HyperDeck Mon
 - The dashboard is also available at `http://localhost:3000/` while the app runs; use **Open in Browser** or **HyperDeck Monitor → Open in Web Browser** (⇧⌘B)
 - If something is already serving the monitor on port 3000, the app reuses it, and it only shuts down a server it started itself
 
-Builds are unsigned, so the first launch needs Control-click → **Open**.
+- Builds are ad-hoc signed but not notarized, so macOS asks for approval once (see above)
 
 ### Building the DMG yourself
 

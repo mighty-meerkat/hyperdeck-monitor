@@ -37,10 +37,17 @@ jobs:
       - name: Build app icon
         run: iconutil -c icns build/icon.iconset -o build/icon.icns
 
+      # Signing identity "-" in package.json gives an ad-hoc signature, so the
+      # downloaded app isn't reported as "damaged". It is not notarized, so
+      # macOS still asks for approval once on first launch.
       - name: Build DMG
         run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Verify app signature
+        run: |
+          APP="$(ls -d dist/mac*/"HyperDeck Monitor.app" | head -1)"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -dv "$APP" 2>&1 | grep -E "Signature|Identifier|flags"
 
       - uses: actions/upload-artifact@v6
         with:

@@ -8,6 +8,7 @@
 - Drag-to-reorder no longer glitches when a status update arrives mid-drag
 - The local server only answers requests addressed to this computer and only accepts API calls from its own page, so other websites can't use it to probe the network
 - New app icon (record button on a HyperDeck face), matching HyperDeck Transfer
+- DMG builds are now ad-hoc signed, so a downloaded copy no longer shows "is damaged and can't be opened"; macOS still asks for approval once on first launch
 
 ## 0.9.9
 
