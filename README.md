@@ -45,7 +45,6 @@ If macOS says the app **is damaged and can't be opened**, you have an older buil
 - Doesn't need Node.js installed
 - The dashboard is also available at `http://localhost:3000/` while the app runs; use **Open in Browser** or **HyperDeck Monitor → Open in Web Browser** (⇧⌘B)
 - If something is already serving the monitor on port 3000, the app reuses it, and it only shuts down a server it started itself
-
 - Builds are ad-hoc signed but not notarized, so macOS asks for approval once (see above)
 
 ### Building the DMG yourself
