@@ -2,6 +2,11 @@ name: Build macOS DMGs
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Attach the DMGs to this existing release tag (e.g. v0.9.10). Leave empty to only upload them as run artifacts."
+        required: false
+        default: ""
   push:
     tags:
       - "v*"
@@ -11,7 +16,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    # macos-14 was retired on 2026-11-02. macos-15 runs on Apple Silicon;
+    # electron-builder still produces the x64 build from it.
+    runs-on: macos-15
     strategy:
       matrix:
         arch: [x64, arm64]
@@ -21,7 +28,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - run: npm install
 
@@ -39,7 +46,8 @@ jobs:
           path: dist/*.dmg
 
       - name: Attach DMG to release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
           files: dist/*.dmg
