@@ -55,9 +55,32 @@ jobs:
           name: HyperDeck-Monitor-${{ matrix.arch }}
           path: dist/*.dmg
 
+      # Release description = this version's CHANGELOG.md section + install notes.
+      - name: Write release notes
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes-body.md
+          {
+            echo "## What's new"
+            cat notes-body.md
+            echo
+            echo "## Install"
+            echo
+            echo "Download the DMG for your Mac: **arm64** for Apple Silicon (M1 and later), **x64** for Intel. Open it and drag HyperDeck Monitor to Applications."
+            echo
+            echo "The app is signed but not notarized, so the first time you open it macOS says it can't verify the developer. Click **Done**, then go to **System Settings → Privacy & Security** and click **Open Anyway**. On macOS 14 and earlier, Control-click the app and choose **Open**."
+            echo
+            echo "Requires macOS 10.15 Catalina or newer."
+          } > release-notes.md
+          cat release-notes.md
+
       - name: Attach DMG to release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
+          body_path: release-notes.md
           files: dist/*.dmg
