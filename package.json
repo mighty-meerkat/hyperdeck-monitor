@@ -20,6 +20,7 @@
     "appId": "com.ayalaki.hyperdeckmonitor",
     "productName": "HyperDeck Monitor",
     "asar": true,
+    "afterPack": "./build/adhoc-sign.js",
     "files": [
       "electron-main.js",
       "electron-preload.js",
@@ -34,9 +35,8 @@
         "dmg"
       ],
       "icon": "build/icon.icns",
-      "identity": "-",
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false
+      "identity": null,
+      "hardenedRuntime": false
     },
     "dmg": {
       "title": "HyperDeck Monitor ${version}",

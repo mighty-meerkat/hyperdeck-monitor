@@ -20,6 +20,7 @@ jobs:
     # electron-builder still produces the x64 build from it.
     runs-on: macos-15
     strategy:
+      fail-fast: false
       matrix:
         arch: [x64, arm64]
 
@@ -37,7 +38,7 @@ jobs:
       - name: Build app icon
         run: iconutil -c icns build/icon.iconset -o build/icon.icns
 
-      # Signing identity "-" in package.json gives an ad-hoc signature, so the
+      # build/adhoc-sign.js (afterPack hook) ad-hoc signs the app, so the
       # downloaded app isn't reported as "damaged". It is not notarized, so
       # macOS still asks for approval once on first launch.
       - name: Build DMG
