@@ -1,7 +1,7 @@
 {
   "name": "hyperdeck-monitor",
   "productName": "HyperDeck Monitor",
-  "version": "0.9.10",
+  "version": "0.9.11",
   "private": true,
   "description": "Blackmagic HyperDeck monitoring dashboard",
   "main": "electron-main.js",

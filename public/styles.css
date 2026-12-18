@@ -84,13 +84,10 @@ button { cursor: pointer; }
   padding: 0 13px;
 }
 
-.table-head > div:first-child { padding-left: 38px; }
+.table-head > div:first-child { padding-left: 13px; }
 .table-head > div:last-child { padding: 0; }
 
-.table-head > div:nth-child(2),
-.table-head > div:nth-child(3),
-.table-head > div:nth-child(7),
-.table-head > div:nth-child(8) {
+.table-head > div {
   text-align: center;
 }
 

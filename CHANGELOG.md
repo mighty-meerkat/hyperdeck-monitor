@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.11
+
+- All column headers are centered on their columns
+- Fixed offline and connecting rows being one cell short, which put "Last seen" under FORMAT and the ••• button under LAST UPDATE
+
 ## 0.9.10
 
 - Fixed the whole dashboard freezing when a deck reports free space but not total size (older firmware); free space is shown without a percentage instead

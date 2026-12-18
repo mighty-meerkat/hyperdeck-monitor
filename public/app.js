@@ -214,6 +214,7 @@ function renderRow(deck) {
         <div class="deck-cell"><span class="muted">&nbsp;</span></div>
         <div class="deck-cell"><span class="muted">—</span></div>
         <div class="deck-cell"><span class="muted">—</span></div>
+        <div class="deck-cell"><span class="muted">—</span></div>
         <div class="deck-cell"><span class="updated offline">Waiting</span></div>
         <div class="deck-cell"><button class="more-btn" data-action="expand" data-id="${deck.id}">•••</button></div>
       </div>`;
@@ -230,6 +231,7 @@ function renderRow(deck) {
         <div class="deck-cell"><span class="status-badge offline">OFFLINE</span></div>
         <div class="deck-cell"><div class="timecode">— — : — — : — —</div></div>
         <div class="deck-cell"><span class="muted">&nbsp;</span></div>
+        <div class="deck-cell"><span class="muted">—</span></div>
         <div class="deck-cell"><span class="muted">—</span></div>
         <div class="deck-cell"><span class="muted">—</span></div>
         <div class="deck-cell"><span class="updated offline">Last seen ${escapeHtml(timeLabel(deck.lastSeen))}</span></div>
